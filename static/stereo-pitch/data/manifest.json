@@ -1,0 +1,267 @@
+{
+ "slot_minutes": 10,
+ "mu_bins": 50,
+ "ratio_min": 0.125,
+ "ratio_max": 8.0,
+ "counts_code": "1 + round(log10(counts_per_30min) * 40)",
+ "roll_scale_deg": 1.5,
+ "created": "2026-11-22",
+ "spacecraft": {
+  "A": [
+   {
+    "year": 2007,
+    "slots": 52560,
+    "file": "A2007.bin.gz",
+    "bytes": 134838,
+    "data_fraction": 0.068,
+    "first": "2007-04-11T17:30:00",
+    "last": "2007-12-31T23:30:00"
+   },
+   {
+    "year": 2008,
+    "slots": 52704,
+    "file": "A2008.bin.gz",
+    "bytes": 368179,
+    "data_fraction": 0.192,
+    "first": "2008-01-01T00:50:00",
+    "last": "2008-12-26T23:10:00"
+   },
+   {
+    "year": 2009,
+    "slots": 52560,
+    "file": "A2009.bin.gz",
+    "bytes": 71624,
+    "data_fraction": 0.03,
+    "first": "2009-01-25T05:30:00",
+    "last": "2009-12-28T05:20:00"
+   },
+   {
+    "year": 2010,
+    "slots": 52560,
+    "file": "A2010.bin.gz",
+    "bytes": 519935,
+    "data_fraction": 0.311,
+    "first": "2010-01-14T05:20:00",
+    "last": "2010-12-23T12:00:00"
+   },
+   {
+    "year": 2011,
+    "slots": 52560,
+    "file": "A2011.bin.gz",
+    "bytes": 1053360,
+    "data_fraction": 0.716,
+    "first": "2011-01-02T02:50:00",
+    "last": "2011-12-31T23:50:00"
+   },
+   {
+    "year": 2012,
+    "slots": 52704,
+    "file": "A2012.bin.gz",
+    "bytes": 1200060,
+    "data_fraction": 0.874,
+    "first": "2012-01-01T00:00:00",
+    "last": "2012-12-31T23:50:00"
+   },
+   {
+    "year": 2013,
+    "slots": 52560,
+    "file": "A2013.bin.gz",
+    "bytes": 1041948,
+    "data_fraction": 0.735,
+    "first": "2013-01-01T00:00:00",
+    "last": "2013-12-31T23:50:00"
+   },
+   {
+    "year": 2014,
+    "slots": 52560,
+    "file": "A2014.bin.gz",
+    "bytes": 778034,
+    "data_fraction": 0.529,
+    "first": "2014-01-01T00:00:00",
+    "last": "2014-12-31T17:30:00"
+   },
+   {
+    "year": 2015,
+    "slots": 52560,
+    "file": "A2015.bin.gz",
+    "bytes": 62269,
+    "data_fraction": 0.028,
+    "first": "2015-01-01T15:30:00",
+    "last": "2015-10-31T19:20:00"
+   },
+   {
+    "year": 2016,
+    "slots": 52704,
+    "file": "A2016.bin.gz",
+    "bytes": 1144574,
+    "data_fraction": 0.604,
+    "first": "2016-01-01T00:20:00",
+    "last": "2016-12-31T23:50:00"
+   },
+   {
+    "year": 2017,
+    "slots": 52560,
+    "file": "A2017.bin.gz",
+    "bytes": 632366,
+    "data_fraction": 0.361,
+    "first": "2017-01-01T00:00:00",
+    "last": "2017-12-30T21:10:00"
+   },
+   {
+    "year": 2018,
+    "slots": 52560,
+    "file": "A2018.bin.gz",
+    "bytes": 110633,
+    "data_fraction": 0.047,
+    "first": "2018-01-02T05:10:00",
+    "last": "2018-12-28T08:40:00"
+   },
+   {
+    "year": 2019,
+    "slots": 52560,
+    "file": "A2019.bin.gz",
+    "bytes": 66713,
+    "data_fraction": 0.029,
+    "first": "2019-01-10T02:30:00",
+    "last": "2019-11-26T10:20:00"
+   },
+   {
+    "year": 2020,
+    "slots": 52704,
+    "file": "A2020.bin.gz",
+    "bytes": 106479,
+    "data_fraction": 0.062,
+    "first": "2020-01-02T11:40:00",
+    "last": "2020-12-31T09:50:00"
+   },
+   {
+    "year": 2021,
+    "slots": 52560,
+    "file": "A2021.bin.gz",
+    "bytes": 412753,
+    "data_fraction": 0.227,
+    "first": "2021-02-14T21:10:00",
+    "last": "2021-11-01T00:00:00"
+   },
+   {
+    "year": 2022,
+    "slots": 52560,
+    "file": "A2022.bin.gz",
+    "bytes": 1215845,
+    "data_fraction": 0.723,
+    "first": "2022-01-01T00:20:00",
+    "last": "2022-12-31T20:40:00"
+   },
+   {
+    "year": 2023,
+    "slots": 52560,
+    "file": "A2023.bin.gz",
+    "bytes": 1298453,
+    "data_fraction": 0.859,
+    "first": "2023-01-04T21:40:00",
+    "last": "2023-12-31T23:50:00"
+   },
+   {
+    "year": 2024,
+    "slots": 52704,
+    "file": "A2024.bin.gz",
+    "bytes": 1192181,
+    "data_fraction": 0.968,
+    "first": "2024-01-01T00:00:00",
+    "last": "2024-12-31T23:50:00"
+   },
+   {
+    "year": 2025,
+    "slots": 52560,
+    "file": "A2025.bin.gz",
+    "bytes": 998155,
+    "data_fraction": 0.671,
+    "first": "2025-01-01T00:00:00",
+    "last": "2025-11-30T23:50:00"
+   },
+   {
+    "year": 2026,
+    "slots": 52560,
+    "file": "A2026.bin.gz",
+    "bytes": 268191,
+    "data_fraction": 0.171,
+    "first": "2026-01-01T06:40:00",
+    "last": "2026-04-01T00:00:00"
+   }
+  ],
+  "B": [
+   {
+    "year": 2007,
+    "slots": 52560,
+    "file": "B2007.bin.gz",
+    "bytes": 143712,
+    "data_fraction": 0.072,
+    "first": "2007-04-11T18:20:00",
+    "last": "2007-12-31T23:40:00"
+   },
+   {
+    "year": 2008,
+    "slots": 52704,
+    "file": "B2008.bin.gz",
+    "bytes": 342148,
+    "data_fraction": 0.18,
+    "first": "2008-01-01T00:10:00",
+    "last": "2008-12-12T12:30:00"
+   },
+   {
+    "year": 2009,
+    "slots": 52560,
+    "file": "B2009.bin.gz",
+    "bytes": 28566,
+    "data_fraction": 0.009,
+    "first": "2009-01-08T00:50:00",
+    "last": "2009-12-28T05:30:00"
+   },
+   {
+    "year": 2010,
+    "slots": 52560,
+    "file": "B2010.bin.gz",
+    "bytes": 530938,
+    "data_fraction": 0.304,
+    "first": "2010-02-06T10:10:00",
+    "last": "2010-12-31T23:50:00"
+   },
+   {
+    "year": 2011,
+    "slots": 52560,
+    "file": "B2011.bin.gz",
+    "bytes": 435786,
+    "data_fraction": 0.274,
+    "first": "2011-01-01T00:00:00",
+    "last": "2011-12-01T00:00:00"
+   },
+   {
+    "year": 2012,
+    "slots": 52704,
+    "file": "B2012.bin.gz",
+    "bytes": 1194764,
+    "data_fraction": 0.871,
+    "first": "2012-01-01T02:50:00",
+    "last": "2012-12-31T23:20:00"
+   },
+   {
+    "year": 2013,
+    "slots": 52560,
+    "file": "B2013.bin.gz",
+    "bytes": 1130651,
+    "data_fraction": 0.789,
+    "first": "2013-01-01T12:50:00",
+    "last": "2013-12-31T23:50:00"
+   },
+   {
+    "year": 2014,
+    "slots": 52560,
+    "file": "B2014.bin.gz",
+    "bytes": 734561,
+    "data_fraction": 0.492,
+    "first": "2014-01-01T00:00:00",
+    "last": "2014-09-01T00:00:00"
+   }
+  ]
+ }
+}

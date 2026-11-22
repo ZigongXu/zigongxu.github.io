@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEREO Pitch-Angle Viewer</title>
+<meta name="description" content="Interactive 10-minute pitch-angle distributions of 4-6 MeV protons from STEREO-A and STEREO-B LET.">
+<style>
+  :root {
+    --bg: #fcfcfb; --panel: #ffffff; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --line: #e1e0d9; --axis: #c3c2b7; --accent: #2a78d6; --accent-ink: #ffffff; --warn: #b8520a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1a19; --panel: #232322; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+      --line: #2c2c2a; --axis: #383835; --accent: #3987e5; --accent-ink: #ffffff; --warn: #f0a35e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.35rem; margin: 4px 0 2px; }
+  .sub { color: var(--ink2); margin: 0 0 14px; font-size: 0.92rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; align-items: end; }
+  @media (max-width: 600px) {
+    main { padding: 12px; }
+    .card { padding: 12px; }
+    .controls { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+    .controls .wide { grid-column: 1 / -1; }
+    input, select, button { padding: 7px 8px; font-size: 14px; }
+    h1 { font-size: 1.2rem; }
+  }
+  label { display: block; font-size: 0.8rem; color: var(--ink2); margin-bottom: 4px; }
+  input, select, button { font: inherit; width: 100%; padding: 8px 10px; border-radius: 8px;
+                          border: 1px solid var(--axis); background: var(--bg); color: var(--ink); }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { width: auto; padding: 5px 10px; font-size: 0.82rem; border-radius: 999px; }
+  .status { min-height: 1.4em; color: var(--ink2); font-size: 0.88rem; margin-top: 8px; }
+  .status.warn { color: var(--warn); }
+  .plotwrap { position: relative; }
+  canvas { display: block; width: 100%; touch-action: pan-y; }
+  #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--axis);
+         border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; white-space: nowrap; display: none;
+         box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 2; }
+  details summary { cursor: pointer; color: var(--ink2); }
+  .examples { max-height: 180px; overflow-y: auto; }
+  .small { font-size: 0.82rem; color: var(--ink2); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>STEREO Pitch-Angle Viewer</h1>
+  <p class="sub">4–6 MeV protons, STEREO/LET sectored data, 10-minute resolution. Choose a spacecraft and a time range (UTC), then press <b>Plot</b>.</p>
+
+  <section class="card">
+    <div class="controls">
+      <div class="wide"><label for="sc">Spacecraft</label>
+        <select id="sc"><option value="A">STEREO-A (2007–2026)</option><option value="B">STEREO-B (2007–2014)</option></select></div>
+      <div class="wide"><label for="start">Start (UTC)</label><input id="start" type="datetime-local" step="600"></div>
+      <div class="wide"><label for="end">End (UTC)</label><input id="end" type="datetime-local" step="600"></div>
+      <div><label for="minc">Hide low counts</label>
+        <select id="minc">
+          <option value="0">Show all (&gt;2 counts / 10 min)</option>
+          <option value="100" selected>≥ 100 counts / 30 min</option>
+          <option value="1000">≥ 1000 counts / 30 min</option>
+        </select></div>
+      <div><label for="crange">Colour range</label>
+        <select id="crange">
+          <option value="2">½ to 2</option>
+          <option value="3" selected>⅓ to 3</option>
+          <option value="5">⅕ to 5</option>
+        </select></div>
+      <div class="wide"><button id="plot" class="primary">Plot</button></div>
+    </div>
+    <div class="row" id="spans">
+      <span class="small" style="align-self:center">Span from start:</span>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </section>
+
+  <section class="card">
+    <div class="plotwrap">
+      <canvas id="cv" aria-label="Pitch-angle spectrogram"></canvas>
+      <div id="tip"></div>
+    </div>
+    <p class="small" style="margin:8px 0 0">Colour = intensity ÷ average over all 16 sectors (log scale; grey = isotropic, red = more particles, blue = fewer). Top of the plot = particles moving along the magnetic field (pitch angle 0°), bottom = against it (180°). White = no data or no sector looking at that pitch angle. Top strip: counts per 30 min. Tap or hover the plot for values.</p>
+  </section>
+
+  <section class="card">
+    <details open>
+      <summary>Example events (tap to load)</summary>
+      <div class="row examples" id="examples"></div>
+    </details>
+  </section>
+
+  <section class="card small">
+    <details>
+      <summary>About these data</summary>
+      <p>Intensities: STEREO/LET Level 1 sectored 4–6 MeV proton data (16 look directions, 10-minute averages) from the Caltech Space Radiation Lab public archive. Magnetic field: STEREO MAG 10-minute RTN data, rotated into spacecraft coordinates with the published attitude (pointing) files.</p>
+      <p>Each sector's intensity is smoothed (3 points), divided by the 16-sector average, and spread over pitch angle using a Monte Carlo model of the LET detector geometry (20 million simulated particles). Records with ≤ 2 summed counts per 10 minutes are not shown. Pitch-angle coverage depends on the field direction and the spacecraft roll: STEREO-A was rolled by about 180° from late May 2015 to mid-August 2023, when the nominal Parker-spiral field falls between the two sector fans.</p>
+      <p>The spectrogram is stored at 50 pitch-angle bins with about 1.5% precision in the ratio. This is a research quick-look tool, not a calibrated data product.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+"use strict";
+const DATA = "data/";
+const $ = (id) => document.getElementById(id);
+const SLOT_MS = 600000;
+const DIV_STOPS = ["#0d366b", "#256abf", "#86b6ef", "#c8c7c0", "#ef9a9a", "#e34948", "#8b1a1a"];
+let manifest = null;
+const fileCache = new Map();
+let current = null; // last rendered range, for the tooltip
+
+// ---------------------------------------------------------------- colour
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const STOPS = DIV_STOPS.map(hexToRgb);
+function divColor(t) { // t in [0,1]
+  t = Math.min(1, Math.max(0, t)) * (STOPS.length - 1);
+  const i = Math.min(STOPS.length - 2, Math.floor(t)), f = t - i;
+  return STOPS[i].map((c, k) => Math.round(c + (STOPS[i + 1][k] - c) * f));
+}
+
+// ---------------------------------------------------------------- data
+async function loadManifest() {
+  const r = await fetch(DATA + "manifest.json");
+  if (!r.ok) throw new Error("manifest not found");
+  manifest = await r.json();
+}
+
+async function loadYear(sc, year) {
+  const key = sc + year;
+  if (fileCache.has(key)) return fileCache.get(key);
+  const entry = (manifest.spacecraft[sc] || []).find((e) => e.year === year);
+  if (!entry) { fileCache.set(key, null); return null; }
+  const promise = (async () => {
+    const r = await fetch(DATA + entry.file);
+    if (!r.ok) throw new Error("could not load " + entry.file);
+    let buf;
+    if ("DecompressionStream" in window) {
+      buf = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    } else {
+      throw new Error("This browser cannot unpack the data (needs a 2023 or newer browser).");
+    }
+    const n = entry.slots, m = manifest.mu_bins;
+    const bytes = new Uint8Array(buf);
+    return { n, m, start: Date.UTC(year, 0, 1),
+             spec: bytes.subarray(0, n * m), counts: bytes.subarray(n * m, n * m + n),
+             roll: new Int8Array(buf, n * m + n, n) };
+  })();
+  fileCache.set(key, promise);
+  return promise;
+}
+
+function decodeLnRatio(code) {
+  const a = Math.log(manifest.ratio_min), b = Math.log(manifest.ratio_max);
+  return a + (code - 1) / 254 * (b - a);
+}
+function countsFromCode(c) { return c ? Math.pow(10, (c - 1) / 40) : 0; }
+
+async function getRange(sc, t0, t1) {
+  const slots = Math.round((t1 - t0) / SLOT_MS);
+  const m = manifest.mu_bins;
+  const spec = new Uint8Array(slots * m), counts = new Uint8Array(slots), roll = new Int8Array(slots).fill(-128);
+  const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1 - 1).getUTCFullYear();
+  for (let y = y0; y <= y1; y++) {
+    const d = await loadYear(sc, y);
+    if (!d) continue;
+    const a = Math.max(0, Math.round((t0 - d.start) / SLOT_MS));
+    const b = Math.min(d.n, Math.round((t1 - d.start) / SLOT_MS));
+    for (let s = a; s < b; s++) {
+      const k = Math.round((d.start + s * SLOT_MS - t0) / SLOT_MS);
+      if (k < 0 || k >= slots) continue;
+      spec.set(d.spec.subarray(s * m, s * m + m), k * m);
+      counts[k] = d.counts[s];
+      roll[k] = d.roll[s];
+    }
+  }
+  return { sc, t0, t1, slots, m, spec, counts, roll };
+}
+
+// ---------------------------------------------------------------- time axis
+const NICE = [10, 30, 60, 120, 180, 360, 720, 1440, 2880, 7200, 14400, 21600, 43200, 86400, 129600, 262800]
+  .map((x) => x * 60000);
+function pad(n) { return String(n).padStart(2, "0"); }
+function fmt(t, step, showYear) {
+  // Two lines: [time or month-day, month-day or year]; the year appears on the first tick and when it changes.
+  const d = new Date(t), md = `${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  if (step >= 86400000) return [md, showYear ? String(d.getUTCFullYear()) : ""];
+  return [`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`, showYear ? `${md} ${d.getUTCFullYear()}` : md];
+}
+
+// ---------------------------------------------------------------- render
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function render(R) {
+  const cv = $("cv"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, narrow = W < 560;
+  const H = narrow ? 420 : 470;
+  cv.style.height = H + "px";
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  const ink = cssVar("--ink"), ink2 = cssVar("--ink2"), axis = cssVar("--axis"), line = cssVar("--line");
+  const L = narrow ? 44 : 54, Rm = narrow ? 34 : 44, top = 14, cH = 56, gapC = 10, bottom = narrow ? 104 : 86;
+  const pX = L, pW = W - L - Rm, cY = top, pY = top + cH + gapC, pH = H - pY - bottom;
+
+  const cmin = parseFloat($("crange").value), lnLo = -Math.log(cmin), lnHi = Math.log(cmin);
+  const minc = parseFloat($("minc").value), cthr = minc > 0 ? 1 + Math.round(Math.log10(minc) * 40) : 1;
+
+  // Columns: one per slot, or slots averaged (in log ratio) when there are more slots than pixels.
+  const nCol = Math.max(1, Math.min(R.slots, Math.floor(pW * dpr)));
+  const img = g.createImageData(nCol, R.m), px = img.data;
+  const colCounts = new Float64Array(nCol);
+  const acc = new Float64Array(R.m), cnt = new Uint32Array(R.m);
+  let anyData = false;
+  for (let c = 0; c < nCol; c++) {
+    const s0 = Math.floor(c * R.slots / nCol), s1 = Math.max(s0 + 1, Math.floor((c + 1) * R.slots / nCol));
+    acc.fill(0); cnt.fill(0);
+    let cmax = 0;
+    for (let s = s0; s < s1; s++) {
+      const cc = R.counts[s];
+      if (cc > cmax) cmax = cc;
+      if (cc < cthr) continue;
+      for (let j = 0; j < R.m; j++) {
+        const code = R.spec[s * R.m + j];
+        if (code) { acc[j] += decodeLnRatio(code); cnt[j]++; }
+      }
+    }
+    colCounts[c] = cmax;
+    for (let j = 0; j < R.m; j++) {
+      const row = R.m - 1 - j; // mu ascending in data; draw +1 at top
+      const o = (row * nCol + c) * 4;
+      if (cnt[j]) {
+        anyData = true;
+        const t = (acc[j] / cnt[j] - lnLo) / (lnHi - lnLo);
+        const [r, gg, b] = divColor(t);
+        px[o] = r; px[o + 1] = gg; px[o + 2] = b; px[o + 3] = 255;
+      } else { px[o + 3] = 0; }
+    }
+  }
+  const off = document.createElement("canvas");
+  off.width = nCol; off.height = R.m;
+  off.getContext("2d").putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(off, pX, pY, pW, pH);
+
+  // Plot frame and y axes.
+  g.strokeStyle = axis; g.lineWidth = 1;
+  g.strokeRect(pX + 0.5, pY + 0.5, pW - 1, pH - 1);
+  g.fillStyle = ink2; g.font = "11px system-ui, sans-serif";
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const mu of [-1, -0.5, 0, 0.5, 1]) {
+    const y = pY + (1 - (mu + 1) / 2) * pH;
+    g.fillText(mu.toString(), pX - 5, y);
+    g.strokeStyle = line; g.beginPath(); g.moveTo(pX - 3, y); g.lineTo(pX, y); g.stroke();
+  }
+  g.textAlign = "left";
+  for (const a of [0, 45, 90, 135, 180]) {
+    const y = pY + (1 - (Math.cos(a * Math.PI / 180) + 1) / 2) * pH;
+    g.fillText(a + "°", pX + pW + 5, y);
+  }
+  g.save(); g.translate(12, pY + pH / 2); g.rotate(-Math.PI / 2); g.textAlign = "center";
+  g.fillText("cos(pitch angle)", 0, 0); g.restore();
+
+  // Counts strip (log10 of max counts per column).
+  g.strokeStyle = axis; g.strokeRect(pX + 0.5, cY + 0.5, pW - 1, cH - 1);
+  const cmaxCode = Math.max(...colCounts, 2), cminCode = 1;
+  g.fillStyle = cssVar("--ink2");
+  for (let c = 0; c < nCol; c++) {
+    if (!colCounts[c]) continue;
+    const h = (colCounts[c] - cminCode) / (cmaxCode - cminCode) * (cH - 4);
+    const x = pX + c * pW / nCol;
+    g.fillRect(x, cY + cH - 2 - h, Math.max(1, pW / nCol), h);
+  }
+  g.textAlign = "right";
+  g.fillText(Math.round(countsFromCode(cmaxCode)).toLocaleString(), pX - 5, cY + 6);
+  g.fillText("counts", pX - 5, cY + cH - 14);
+  g.fillText("/30min", pX - 5, cY + cH - 3);
+
+  // Time axis.
+  // Tick spacing chosen from the available width (about 62 px per label).
+  const span = R.t1 - R.t0, target = Math.max(2, Math.floor(pW / 62));
+  const step = NICE.find((s) => span / s <= target) || NICE[NICE.length - 1];
+  let t = Math.ceil(R.t0 / step) * step, lastYear = null;
+  g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = ink2;
+  for (; t <= R.t1; t += step) {
+    const x = pX + (t - R.t0) / span * pW;
+    g.strokeStyle = axis; g.beginPath(); g.moveTo(x, pY + pH); g.lineTo(x, pY + pH + 4); g.stroke();
+    const y = new Date(t).getUTCFullYear();
+    const lab = fmt(t, step, y !== lastYear);
+    lastYear = y;
+    g.fillText(lab[0], x, pY + pH + 6);
+    if (lab[1]) g.fillText(lab[1], x, pY + pH + 19);
+  }
+  g.fillText("UTC", pX + pW / 2, pY + pH + 34);
+
+  // Colour bar (label below it on narrow screens).
+  const cbW = Math.min(320, pW * (narrow ? 0.9 : 0.7)), cbX = pX + (pW - cbW) / 2, cbY = H - (narrow ? 34 : 26), cbH = 9;
+  for (let i = 0; i < cbW; i++) {
+    const [r, gg, b] = divColor(i / (cbW - 1));
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(cbX + i, cbY, 1.5, cbH);
+  }
+  g.strokeStyle = axis; g.strokeRect(cbX + 0.5, cbY + 0.5, cbW - 1, cbH - 1);
+  g.fillStyle = ink2; g.textBaseline = "bottom"; g.textAlign = "center";
+  const ticks = cmin === 2 ? [0.5, 0.67, 1, 1.5, 2] : cmin === 3 ? [1 / 3, 0.5, 1, 2, 3] : [0.2, 0.5, 1, 2, 5];
+  for (const v of ticks) {
+    const x = cbX + (Math.log(v) - lnLo) / (lnHi - lnLo) * cbW;
+    g.fillText(v < 1 ? (v === 1 / 3 ? "⅓" : v.toString()) : v.toString(), x, cbY - 2);
+  }
+  if (narrow) { g.textAlign = "center"; g.textBaseline = "top"; g.fillText("intensity ÷ average", cbX + cbW / 2, cbY + cbH + 3); }
+  else { g.textAlign = "left"; g.fillText("intensity ÷ average", cbX + cbW + 8, cbY + cbH + 1); }
+
+  g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "top"; g.font = "600 12px system-ui, sans-serif";
+  current = { R, pX, pY, pW, pH, nCol, cthr, anyData };
+  return anyData;
+}
+
+// ---------------------------------------------------------------- tooltip
+function showTip(ev) {
+  const tip = $("tip");
+  if (!current) return;
+  const rect = $("cv").getBoundingClientRect();
+  const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  const { R, pX, pY, pW, pH, cthr } = current;
+  if (x < pX || x > pX + pW || y < pY || y > pY + pH) { tip.style.display = "none"; return; }
+  const s = Math.min(R.slots - 1, Math.floor((x - pX) / pW * R.slots));
+  const mu = 1 - 2 * (y - pY) / pH;
+  const j = Math.min(R.m - 1, Math.max(0, Math.floor((mu + 1) / 2 * R.m)));
+  const t = new Date(R.t0 + s * SLOT_MS);
+  const code = R.spec[s * R.m + j], cc = R.counts[s];
+  const ratio = code && cc >= cthr ? Math.exp(decodeLnRatio(code)).toFixed(2) : "–";
+  const pa = (Math.acos(Math.max(-1, Math.min(1, mu))) * 180 / Math.PI).toFixed(0);
+  const roll = R.roll[s] === -128 ? "–" : (R.roll[s] * manifest.roll_scale_deg).toFixed(0) + "°";
+  tip.innerHTML = `${t.toISOString().slice(0, 16).replace("T", " ")} UTC<br>pitch ${pa}° (cos ${mu.toFixed(2)})<br>` +
+                  `intensity ÷ avg: <b>${ratio}</b><br>counts/30 min: ${cc ? Math.round(countsFromCode(cc)).toLocaleString() : "–"} · roll ${roll}`;
+  tip.style.display = "block";
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.min(rect.width - tw - 4, Math.max(4, x + 12)) + "px";
+  tip.style.top = Math.max(0, y - 70) + "px";
+}
+
+// ---------------------------------------------------------------- controls
+function parseUTC(v) { return v ? Date.parse(v + ":00Z") : NaN; }
+function toInput(t) { return new Date(t).toISOString().slice(0, 16); }
+function setStatus(msg, warn) { const s = $("status"); s.textContent = msg; s.className = "status" + (warn ? " warn" : ""); }
+
+async function doPlot() {
+  const sc = $("sc").value;
+  let t0 = parseUTC($("start").value), t1 = parseUTC($("end").value);
+  if (!isFinite(t0) || !isFinite(t1)) { setStatus("Enter a start and end time.", true); return; }
+  t0 = Math.floor(t0 / SLOT_MS) * SLOT_MS; t1 = Math.ceil(t1 / SLOT_MS) * SLOT_MS;
+  if (t1 <= t0) { setStatus("End must be after start.", true); return; }
+  if (t1 - t0 > 366 * 86400000) { setStatus("Please choose at most one year.", true); return; }
+  setStatus("Loading…");
+  try {
+    const R = await getRange(sc, t0, t1);
+    const has = render(R);
+    const days = (t1 - t0) / 86400000;
+    const res = R.slots > current.nCol ? `averaged to ${Math.round((t1 - t0) / current.nCol / 60000)} min per column`
+                                       : "full 10-minute resolution";
+    setStatus(has ? `STEREO-${sc}, ${days.toFixed(days < 2 ? 2 : 1)} days, ${res}.`
+                  : `No data above the count threshold for STEREO-${sc} in this range. Try "Show all" or another time.`, !has);
+    const q = new URLSearchParams({ sc, start: toInput(t0), end: toInput(t1), minc: $("minc").value, c: $("crange").value });
+    history.replaceState(null, "", "?" + q.toString());
+  } catch (e) {
+    setStatus("Error: " + e.message, true);
+  }
+}
+
+function setSpan(days) {
+  const t0 = parseUTC($("start").value);
+  if (!isFinite(t0)) { setStatus("Set a start time first.", true); return; }
+  $("end").value = toInput(t0 + days * 86400000);
+  doPlot();
+}
+
+async function init() {
+  for (const [lab, d] of [["1 day", 1], ["3 days", 3], ["7 days", 7], ["30 days", 30]]) {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = lab;
+    b.onclick = () => setSpan(d); $("spans").appendChild(b);
+  }
+  $("plot").onclick = doPlot;
+  for (const id of ["minc", "crange"]) $(id).onchange = () => current && doPlot();
+  $("sc").onchange = () => current && doPlot();
+  for (const id of ["start", "end"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") doPlot(); });
+  const cv = $("cv");
+  cv.addEventListener("pointermove", showTip);
+  cv.addEventListener("pointerdown", showTip);
+  cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => current && render(current.R), 150); });
+
+  try { await loadManifest(); } catch (e) { setStatus("Could not load data index.", true); return; }
+
+  try {
+    const ex = await (await fetch(DATA + "examples.json")).json();
+    for (const e of ex) {
+      const b = document.createElement("button"); b.className = "chip";
+      b.textContent = `${e.sc}: ${e.label}`;
+      b.onclick = () => { $("sc").value = e.sc; $("start").value = e.start; $("end").value = e.end; doPlot();
+                          window.scrollTo({ top: 0, behavior: "smooth" }); };
+      $("examples").appendChild(b);
+    }
+  } catch (e) { /* examples are optional */ }
+
+  const q = new URLSearchParams(location.search);
+  $("sc").value = q.get("sc") === "B" ? "B" : "A";
+  $("start").value = q.get("start") || "2012-06-27T12:00";
+  $("end").value = q.get("end") || "2012-07-02T00:00";
+  if (q.get("minc") && [...$("minc").options].some((o) => o.value === q.get("minc"))) $("minc").value = q.get("minc");
+  if (q.get("c") && [...$("crange").options].some((o) => o.value === q.get("c"))) $("crange").value = q.get("c");
+  doPlot();
+}
+init();
+</script>
+</body>
+</html>
