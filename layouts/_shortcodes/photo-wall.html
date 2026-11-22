@@ -9,10 +9,14 @@
         - file: 2026-11-agu-talk.jpg
           caption: Invited talk at AGU 2026
   Without one, the caption is made from the file name.
+  Link (optional): add `link: /some/page/` to an entry to open that page
+  instead of the full-size image.
 */ -}}
 {{- $captions := dict -}}
+{{- $links := dict -}}
 {{- range .Page.Params.photos -}}
   {{- $captions = merge $captions (dict .file .caption) -}}
+  {{- if .link }}{{ $links = merge $links (dict .file .link) }}{{ end -}}
 {{- end -}}
 {{- $imgs := (.Page.Resources.Match "photos/*").ByType "image" -}}
 {{- $imgs = sort $imgs "Name" "desc" -}}
@@ -25,8 +29,13 @@
     {{- end -}}
     {{- $thumb := . -}}
     {{- if gt .Width 900 }}{{ $thumb = .Resize "900x webp q85" }}{{ end -}}
+    {{- $link := index $links $file -}}
     <figure class="photo-wall__item">
+      {{- if $link }}
+      <a href="{{ $link | relURL }}">
+      {{- else }}
       <a href="{{ .RelPermalink }}" target="_blank" rel="noopener">
+      {{- end }}
         <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $caption }}" loading="lazy">
       </a>
       <figcaption>{{ $caption }}</figcaption>

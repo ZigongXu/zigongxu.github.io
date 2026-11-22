@@ -11,6 +11,9 @@ share: false
 # e.g. 2026-11-agu-talk.jpg, so the newest shows first) and, if you like,
 # add a caption here.
 photos:
+  - file: 2026-11-stereo-pitch-viewer.jpg
+    caption: "Interactive STEREO pitch-angle viewer: pick a spacecraft and a time range to see 4–6 MeV proton pitch-angle distributions from STEREO-A and -B at 10-minute resolution. Click to open."
+    link: /stereo-pitch/
   - file: 2026-11-site-icon-eruption.jpg
     caption: My new website icon — a solar eruption, with its shock front and energetic particles racing ahead.
   - file: 2026-11-avatar-sun.jpg
