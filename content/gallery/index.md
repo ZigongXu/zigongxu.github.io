@@ -11,6 +11,12 @@ share: false
 # e.g. 2026-11-agu-talk.jpg, so the newest shows first) and, if you like,
 # add a caption here.
 photos:
+  - file: 2026-12-agu-stereo-let-poster.jpg
+    caption: "AGU Annual Meeting 2026, San Francisco: with poster SH33F-3011, \"Modeling Pitch-Angle Distributions for STEREO LET Sector Measurements\", led by Julian Du, the high-school student I mentor at Caltech."
+  - file: 2026-12-agu-psp-talk-nose-events.jpg
+    caption: "AGU 2026: the Parker Solar Probe review talk highlights solar energetic particle \"nose\" events and inverse velocity arrival, citing our work (Xu+2026)."
+  - file: 2026-12-agu-imap-hit-codice-poster.jpg
+    caption: "AGU 2026: my poster \"Cross Calibration Between IMAP HIT and CoDICE Using the First Year of Observations\", the first in-flight cross calibration of the two IMAP particle instruments."
   - file: 2026-11-stereo-pitch-viewer.jpg
     caption: "Interactive STEREO pitch-angle viewer: pick a spacecraft and a time range to see 4–6 MeV proton pitch-angle distributions from STEREO-A and -B at 10-minute resolution. Click to open."
     link: /stereo-pitch/
