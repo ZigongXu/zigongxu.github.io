@@ -11,6 +11,8 @@ share: false
 # e.g. 2026-11-agu-talk.jpg, so the newest shows first) and, if you like,
 # add a caption here.
 photos:
+  - file: 2026-12-agu-invited-talk-sh14b.jpg
+    caption: "AGU 2026 invited talk SH14B-03: \"Delocalized source of particle acceleration at shocks: low Mach number near-Sun shock and the 2025 March 21 nose event during PSP perihelion 23\"."
   - file: 2026-12-agu-stereo-let-poster.jpg
     caption: "AGU Annual Meeting 2026, San Francisco: with poster SH33F-3011, \"Modeling Pitch-Angle Distributions for STEREO LET Sector Measurements\", led by Julian Du, the high-school student I mentor at Caltech."
   - file: 2026-12-agu-lws-town-hall.jpg
