@@ -13,6 +13,8 @@ share: false
 photos:
   - file: 2026-12-agu-stereo-let-poster.jpg
     caption: "AGU Annual Meeting 2026, San Francisco: with poster SH33F-3011, \"Modeling Pitch-Angle Distributions for STEREO LET Sector Measurements\", led by Julian Du, the high-school student I mentor at Caltech."
+  - file: 2026-12-agu-lws-town-hall.jpg
+    caption: "AGU 2026, NASA Living With a Star Town Hall: my proposal is one of the Focused Science Teams selected from ROSES 2025 (22 selections from 62 proposals)."
   - file: 2026-12-agu-psp-talk-nose-events.jpg
     caption: "AGU 2026: the Parker Solar Probe review talk highlights solar energetic particle \"nose\" events and inverse velocity arrival, citing our work (Xu+2026)."
   - file: 2026-12-agu-imap-hit-codice-poster.jpg

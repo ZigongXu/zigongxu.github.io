@@ -228,6 +228,10 @@ sections:
     content:
       title: Journey So Far
       items:
+        - date: Nov 2026
+          emoji: 🏆
+          title: PI of a NASA Living With a Star Focused Science Team grant
+          text: '*Evaluating the Energy Content of Solar Energetic Particles in the Multi-Spacecraft Era*, 2027–2030.'
         - date: Sep 2026
           emoji: ⭐
           title: Senior Postdoctoral Scholar, Caltech
